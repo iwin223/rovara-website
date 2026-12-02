@@ -1,0 +1,8 @@
+.env
+node_modules
+submissions.jsonl
+crm.sqlite*
+uploads/
+srv.out
+srv.err
+*.log

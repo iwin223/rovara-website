@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Online Catalogue – ROVARA</title><meta name="description" content="Browse vehicles, property, technology and trading goods from ROVARA. Add items to your enquiry and our team will respond with price and availability.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="assets/brand/favicon.png">
+<meta name="theme-color" content="#0B2D6B">
+<link rel="stylesheet" href="assets/style.css">
+</head><body>
+<div id="site-header"></div>
+<main>
+<section class="hero small has-img" style="--hero:url(img/warehouse.jpg)"><div class="wrap">
+<div class="eyebrow">Online Catalogue</div><h1>Browse what we offer</h1><p class="lead">Vehicles, property, technology and trading goods. Add what you like to your enquiry and we will come back with price, availability and delivery.</p>
+</div></section>
+<section class="block"><div class="wrap">
+  <div class="cbar">
+    <div class="ctabs" id="c-div"></div>
+    <div class="cfilters">
+      <input id="c-q" type="search" placeholder="Search the catalogue" aria-label="Search the catalogue">
+      <select id="c-cat" aria-label="Category"><option value="">All categories</option></select>
+      <select id="c-sort" aria-label="Sort"><option value="">Featured first</option><option value="new">Newest</option><option value="price_asc">Price: low to high</option><option value="price_desc">Price: high to low</option><option value="name">Name A–Z</option></select>
+    </div>
+  </div>
+  <div class="small" id="c-count" style="margin:6px 0 16px"></div>
+  <div class="pgrid" id="grid"></div>
+  <div class="cempty" id="c-empty" hidden><h3>Nothing matches yet</h3><p>Can't find it? Tell us what you need and we will source it for you.</p><a class="btn primary" href="enquiry.html">Send us your requirements</a></div>
+  <div style="text-align:center;margin-top:28px"><button class="btn" id="c-more" hidden>Show more</button></div>
+</div></section>
+<section class="block"><div class="wrap"><div class="cta-band"><h2>Looking for something specific?</h2><p>If it is not listed, we can source it. Tell us what you need.</p><a class="btn primary" href="enquiry.html">Send an enquiry</a></div></div></section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/site.js"></script>
+<script src="assets/catalog.js"></script>
+</body></html>

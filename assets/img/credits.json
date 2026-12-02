@@ -1,0 +1,112 @@
+{
+ "hero": {
+  "photographer": "K",
+  "url": "https://www.pexels.com/photo/old-and-modern-skyscraper-facades-in-town-6534074/",
+  "alt": "From below of aged and contemporary multistage building exteriors under cloudy sky in city"
+ },
+ "cars": {
+  "photographer": "Safi Erneste",
+  "url": "https://www.pexels.com/photo/display-of-new-cars-18029637/",
+  "alt": "Row of luxury cars parked at an outdoor dealership, showcasing elegance."
+ },
+ "trucks": {
+  "photographer": "Onur",
+  "url": "https://www.pexels.com/photo/scenic-highway-view-with-truck-under-blue-sky-39000646/",
+  "alt": "A truck travels on an open highway under a bright blue sky with fluffy clouds, surrounded by green fields."
+ },
+ "buses": {
+  "photographer": "Santiago Quiñonez Meza",
+  "url": "https://www.pexels.com/photo/yellow-bus-on-scenic-mountain-road-daytime-travel-31310052/",
+  "alt": "A bright yellow bus travels on a scenic mountain road under a blue sky, surrounded by cars and nature."
+ },
+ "motorcycles": {
+  "photographer": "Oktay Köseoğlu",
+  "url": "https://www.pexels.com/photo/motorcyclist-riding-on-open-highway-35837783/",
+  "alt": "Person riding a motorcycle on a highway, showcasing speed and adventure."
+ },
+ "tricycles": {
+  "photographer": "LekePOV",
+  "url": "https://www.pexels.com/photo/man-riding-tricycle-transporting-goods-34628689/",
+  "alt": "A man rides a tricycle transporting goods on a sunny day, highlighting local transportation."
+ },
+ "machinery": {
+  "photographer": "Janez Temlin",
+  "url": "https://www.pexels.com/photo/excavator-at-construction-site-under-blue-sky-37393680/",
+  "alt": "A CAT excavator working at a construction site with trees and blue sky in the background."
+ },
+ "prefab": {
+  "photographer": "Pexels (photo 12444968)",
+  "url": "https://www.pexels.com/photo/12444968/",
+  "alt": "Modern container homes"
+ },
+ "property": {
+  "photographer": "Karolina K",
+  "url": "https://www.pexels.com/photo/modern-twin-houses-with-symmetrical-design-30580640/",
+  "alt": "Front view of twin modern houses with a symmetrical architectural design under a cloudy sky."
+ },
+ "homes_hero": {
+  "photographer": "Jakub Zerdzicki",
+  "url": "https://www.pexels.com/photo/miniature-houses-and-keys-symbolize-real-estate-choices-34134899/",
+  "alt": "Colorful miniature houses and a hand holding keys representing real estate decisions."
+ },
+ "phones": {
+  "photographer": "MOHI SYED",
+  "url": "https://www.pexels.com/photo/silver-samsung-smartphone-47261/",
+  "alt": "Samsung smartphone placed on a wooden surface outdoors during sunset."
+ },
+ "laptops": {
+  "photographer": "Anete Lusina",
+  "url": "https://www.pexels.com/photo/crop-unrecognizable-man-typing-on-keyboard-of-modern-computer-4792720/",
+  "alt": "Crop anonymous male working on computer and typing on backlit keyboard placed near contemporary laptop on stand"
+ },
+ "electronics": {
+  "photographer": "Jakub Zerdzicki",
+  "url": "https://www.pexels.com/photo/electronic-devices-on-white-background-16888144/",
+  "alt": "Flat lay of smartphone and smart home devices on a white backdrop, showcasing modern technology."
+ },
+ "tech_hero": {
+  "photographer": "Dextar Studio ™",
+  "url": "https://www.pexels.com/photo/a-mobile-phone-near-the-camera-lens-on-a-wooden-table-15097795/",
+  "alt": "A camera lens beside a smartphone on a wooden desk, showcasing modern technology."
+ },
+ "shipping": {
+  "photographer": "Wolfgang Weiser",
+  "url": "https://www.pexels.com/photo/container-ship-at-terminal-burchardkai-in-hamburg-21234960/",
+  "alt": "Container ships moored at Terminal Burchardkai in Hamburg, Germany during evening hours."
+ },
+ "warehouse": {
+  "photographer": "Tiger Lily",
+  "url": "https://www.pexels.com/photo/workers-walking-along-aisle-in-warehouse-4487383/",
+  "alt": "Two workers handle a package in a spacious warehouse surrounded by shelves stocked with boxes and products."
+ },
+ "trading_hero": {
+  "photographer": "SimplyArt4794",
+  "url": "https://www.pexels.com/photo/city-harbor-on-foggy-day-10726228/",
+  "alt": "Overhead view of bustling container port in Hong Kong's New Territories, showcasing industrial marine activity."
+ },
+ "about": {
+  "photographer": "Yan Krukau",
+  "url": "https://www.pexels.com/photo/businesspeople-brainstorming-in-a-meeting-7693692/",
+  "alt": "Business professionals engaging in a collaborative meeting with charts and documents."
+ },
+ "supplier": {
+  "photographer": "Freek Wolsink",
+  "url": "https://www.pexels.com/photo/high-tech-industrial-manufacturing-facility-34221997/",
+  "alt": "Modern industrial machine in operation in a manufacturing facility showcasing advanced technology."
+ },
+ "investor": {
+  "photographer": "Artem Podrez",
+  "url": "https://www.pexels.com/photo/a-firm-handshake-5716053/",
+  "alt": "Close-up of a handshake with financial graphs on laptop screen, symbolizing a successful agreement."
+ },
+ "quote": {
+  "photographer": "Kampus Production",
+  "url": "https://www.pexels.com/photo/a-man-sitting-on-couch-holding-a-paper-beside-an-elderly-person-8441820/",
+  "alt": "Consultant discussing financial plans with senior clients in a modern office setting, using documents and a laptop."
+ },
+ "motors_hero": {
+  "photographer": "Luke Miller",
+  "url": "https://www.pexels.com/photo/row-of-new-cars-in-outdoor-parking-lot-29566899/",
+  "alt": "A line of brand new SUVs in an outdoor parking lot during a cloudy day."
+ }
+}

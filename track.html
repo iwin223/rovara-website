@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Track My Order – ROVARA</title><meta name="description" content="Check the status of your ROVARA order using your order reference.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" type="image/png" href="assets/brand/favicon.png">
+<meta name="theme-color" content="#0B2D6B">
+<link rel="stylesheet" href="assets/style.css">
+</head><body>
+<div id="site-header"></div>
+<main>
+<section class="hero small has-img" style="--hero:url(img/shipping.jpg)"><div class="wrap">
+<div class="eyebrow">Track My Order</div><h1>Where is my order?</h1><p class="lead">Enter your order reference and the email or phone number you gave us to see live shipping updates.</p>
+</div></section>
+<section class="block"><div class="wrap" style="max-width:620px">
+  <form class="form" id="trk-form"><div class="hp"><input name="website" tabindex="-1" autocomplete="off"></div>
+    <div><label for="ref">Order reference *</label><input id="ref" name="ref" type="text" required placeholder="e.g. RV-0012" autocomplete="off"></div>
+    <div><label for="contact">Email or phone number *</label><input id="contact" name="contact" type="text" required placeholder="The email or phone you gave us" autocomplete="off"></div>
+    <div class="small" style="margin-top:8px">Your reference is in the email we sent when your order was confirmed.</div>
+    <div style="margin-top:20px"><button class="btn primary" type="submit">Track order</button></div><div class="notice" role="status"></div>
+  </form>
+</div></section>
+</main>
+<div id="site-footer"></div>
+<script src="assets/site.js"></script>
+<script>
+document.getElementById("trk-form").addEventListener("submit", async e => {
+  e.preventDefault(); const f = e.target, box = f.querySelector(".notice"), btn = f.querySelector("button"); if (f.website.value) return;
+  const show = m => { box.textContent = m; box.classList.add("show"); };
+  btn.disabled = true; box.classList.remove("show");
+  try {
+    const r = await fetch("/api/public/track-lookup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ref: f.ref.value, contact: f.contact.value }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.url) { location.href = j.url; return; }
+    show(j.error || "Something went wrong. Please try again.");
+  } catch { show("We could not reach the server. Please try again."); }
+  btn.disabled = false;
+});
+</script>
+</body></html>

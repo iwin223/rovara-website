@@ -1,0 +1,96 @@
+/* ROVARA shared header, footer and form handling.
+   CONFIG: set FORM_ENDPOINT to a form service URL (Formspree, Getform, your own API) that accepts JSON POST.
+   While it is empty, forms fall back to opening the visitor's email app addressed to CONTACT_EMAIL. */
+const CONFIG = {
+  FORM_ENDPOINT: "/api/submit",
+  CONTACT_EMAIL: "info@rovara.example",   // TODO: replace with real address
+  PHONE: "+000 000 000 000",              // TODO: replace
+  ADDRESS: "Head Office address here",    // TODO: replace
+  WHATSAPP: ""                            // e.g. "+233201234567" (shows a WhatsApp button on product pages when set)
+};
+
+// Enquiry basket: lives in the visitor's browser until they send the enquiry.
+const RB = {
+  key: "rovara_basket",
+  get() { try { const a = JSON.parse(localStorage.getItem(this.key) || "[]"); return Array.isArray(a) ? a : []; } catch { return []; } },
+  set(a) { try { localStorage.setItem(this.key, JSON.stringify(a)); } catch {} this.badge(); },
+  add(it, n) { const a = this.get(), f = a.find(x => x.sku === it.sku); if (f) f.qty += n || 1; else a.push({ sku: it.sku, name: it.name, img: it.img || "", slug: it.slug || "", qty: n || 1 }); this.set(a); },
+  setQty(sku, n) { const a = this.get(); const f = a.find(x => x.sku === sku); if (f) f.qty = Math.max(1, Math.min(100000, Math.round(n) || 1)); this.set(a); },
+  remove(sku) { this.set(this.get().filter(x => x.sku !== sku)); },
+  clear() { this.set([]); },
+  count() { return this.get().reduce((s, x) => s + x.qty, 0); },
+  badge() { document.querySelectorAll(".bk").forEach(e => { const n = this.get().length; e.textContent = n; e.style.display = n ? "inline-block" : "none"; }); }
+};
+
+const NAV = [
+  ["index.html","Home"],
+  ["motors.html","Motors"],
+  ["homes.html","Homes"],
+  ["technology.html","Technology"],
+  ["trading.html","Trading"],
+  ["catalogue.html","Catalogue"],
+  ["about.html","About Us"],
+  ["supplier.html","Become a Supplier"],
+  ["investor.html","Become an Investor"]
+];
+
+(function(){
+  const page = (location.pathname.split("/").pop() || "index.html");
+  const links = NAV.map(([h,t])=>`<li><a href="${h}" class="${h===page?'active':''}">${t}</a></li>`).join("");
+  document.getElementById("site-header").innerHTML = `
+  <header class="site-header"><div class="wrap nav">
+    <a class="logo" href="index.html" aria-label="ROVARA International Ltd – home"><img src="assets/brand/logo-header.png" alt="ROVARA International Ltd"></a>
+    <button class="burger" aria-label="Menu" aria-expanded="false">Menu ☰</button>
+    <ul class="menu">${links}<li><a class="cta ${page==='enquiry.html'?'active':''}" href="enquiry.html">My Enquiry <span class="bk" style="display:none"></span></a></li></ul>
+  </div></header>`;
+  RB.badge();
+  const burger = document.querySelector(".burger"), menu = document.querySelector(".menu");
+  burger.onclick = () => { const o = menu.classList.toggle("open"); burger.setAttribute("aria-expanded", o); };
+
+  document.getElementById("site-footer").innerHTML = `
+  <footer class="site-footer"><div class="wrap">
+    <div class="foot">
+      <div><a class="logo plate" href="index.html" aria-label="ROVARA International Ltd – home"><img src="assets/brand/logo-full.png" alt="ROVARA International Ltd"></a>
+        <p style="margin-top:14px">Connecting Markets, Creating Value.</p></div>
+      <div><h4>Divisions</h4><a href="motors.html">ROVARA Motors</a><a href="homes.html">ROVARA Homes</a><a href="technology.html">ROVARA Technology</a><a href="trading.html">ROVARA Trading</a></div>
+      <div><h4>Company</h4><a href="about.html">About Us</a><a href="supplier.html">Become a Supplier</a><a href="investor.html">Become an Investor</a><a href="catalogue.html">Online Catalogue</a><a href="enquiry.html">My Enquiry</a><a href="track.html">Track My Order</a></div>
+      <div><h4>Contact</h4><a href="mailto:${CONFIG.CONTACT_EMAIL}">${CONFIG.CONTACT_EMAIL}</a><a href="tel:${CONFIG.PHONE.replace(/\s/g,'')}">${CONFIG.PHONE}</a><span class="small" style="color:var(--muted)">${CONFIG.ADDRESS}</span></div>
+    </div>
+    <div class="copy">© ${new Date().getFullYear()} ROVARA International Ltd. All rights reserved.</div>
+  </div></footer>`;
+
+  // forms
+  document.querySelectorAll("form[data-form]").forEach(form=>{
+    form.addEventListener("submit", async e=>{
+      e.preventDefault();
+      if (form.querySelector(".hp input")?.value) return; // honeypot
+      const data = Object.fromEntries(new FormData(form).entries());
+      delete data.website;
+      const type = form.dataset.form;
+      const box = form.querySelector(".notice");
+      const btn = form.querySelector("button[type=submit]");
+      const show = (msg)=>{ box.textContent = msg; box.classList.add("show"); box.scrollIntoView({block:"nearest",behavior:"smooth"}); };
+      if (CONFIG.FORM_ENDPOINT) {
+        btn.disabled = true;
+        try {
+          const r = await fetch(CONFIG.FORM_ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json",Accept:"application/json"},body:JSON.stringify({form:type,...data})});
+          if (!r.ok) throw new Error(r.status);
+          form.reset(); show("Thank you. Your submission has been received and our team will respond shortly.");
+        } catch { show("Sorry, we could not send your submission. Please try again or email " + CONFIG.CONTACT_EMAIL + "."); }
+        btn.disabled = false;
+      } else {
+        const body = Object.entries(data).map(([k,v])=>`${k}: ${v}`).join("\n");
+        location.href = `mailto:${CONFIG.CONTACT_EMAIL}?subject=${encodeURIComponent("ROVARA – "+type)}&body=${encodeURIComponent(body)}`;
+        show("Your email app should open with your details ready to send. If it does not, email " + CONFIG.CONTACT_EMAIL + " directly.");
+      }
+    });
+  });
+})();
+
+// scroll reveal
+(function(){
+  const els=document.querySelectorAll(".card,.stats>div,.cta-band,.split>*,.photo");
+  if(!("IntersectionObserver" in window)){return}
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+  els.forEach((el,i)=>{el.classList.add("rv");el.style.transitionDelay=(i%4)*70+"ms";io.observe(el)});
+})();
