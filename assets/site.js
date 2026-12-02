@@ -22,13 +22,14 @@ const RB = {
   badge() { document.querySelectorAll(".bk").forEach(e => { const n = this.get().length; e.textContent = n; e.style.display = n ? "inline-block" : "none"; }); }
 };
 
-// a plain item is [file, label]; a group is [label, [[file, label], ...]] and becomes a dropdown
+// a plain item is [file, label]; a group is [label, [[file, label, short description], ...]] and becomes a dropdown.
+// No "Home" link: the logo already goes home. "My Enquiry" is the button at the end.
 const NAV = [
-  ["index.html","Home"],
-  ["Services", [["motors.html","ROVARA Motors"],["homes.html","ROVARA Homes"],["technology.html","ROVARA Technology"],["trading.html","ROVARA Trading"]]],
+  ["Services", [["motors.html","Motors","Vehicles and machinery"],["homes.html","Homes","Housing and construction"],["technology.html","Technology","Distribution and retail"],["trading.html","Trading","International sourcing and trade"]]],
   ["catalogue.html","Catalogue"],
-  ["Partner With Us", [["supplier.html","Become a Supplier"],["investor.html","Become an Investor"]]],
-  ["about.html","About Us"]
+  ["about.html","About Us"],
+  ["Partner With Us", [["supplier.html","Become a Supplier","Sell or supply goods to ROVARA"],["investor.html","Become an Investor","Partner with us across the divisions"]]],
+  ["track.html","Track Order"]
 ];
 
 (function(){
@@ -36,7 +37,7 @@ const NAV = [
   const links = NAV.map(([h,t])=>{
     if (Array.isArray(t)) { // dropdown group
       const on = t.some(([x])=>x===page);
-      return `<li class="has-sub${on?' on':''}"><button type="button" class="sub-toggle${on?' active':''}" aria-expanded="false" aria-haspopup="true">${h}</button><ul class="sub">${t.map(([x,y])=>`<li><a href="${x}" class="${x===page?'active':''}">${y}</a></li>`).join("")}</ul></li>`;
+      return `<li class="has-sub${on?' on':''}"><button type="button" class="sub-toggle${on?' active':''}" aria-expanded="false" aria-haspopup="true">${h}</button><ul class="sub">${t.map(([x,y,d])=>`<li><a href="${x}" class="${x===page?'active':''}">${y}${d?`<small>${d}</small>`:""}</a></li>`).join("")}</ul></li>`;
     }
     return `<li><a href="${h}" class="${h===page?'active':''}">${t}</a></li>`;
   }).join("");
