@@ -5,7 +5,7 @@ const CONFIG = {
   FORM_ENDPOINT: "/api/submit",
   CONTACT_EMAIL: "info@rovaraint.com",
   PHONE: "+233 24 507 1299",
-  ADDRESS: "Head Office address here",    // TODO: replace
+  ADDRESS: "Head Office: Accra, Ghana",
   WHATSAPP: "+233245071299"               // shows a WhatsApp button on product pages (international format, digits only matter)
 };
 
