@@ -1,0 +1,46 @@
+# Render Blueprint: creates the database and the web service together.
+# On Render: New -> Blueprint -> pick this repository. Render asks for every variable marked sync: false.
+databases:
+  - name: rovara-db
+    databaseName: rovara
+    user: rovara
+    plan: basic-256mb
+
+services:
+  - type: web
+    name: rovara-website
+    runtime: node
+    plan: starter
+    buildCommand: npm install
+    # not "npm start": that loads a .env file, which does not exist on Render
+    startCommand: node server.js
+    healthCheckPath: /
+    # uploads (product photos, payment proofs, documents) live here and must survive deploys
+    disk:
+      name: rovara-uploads
+      mountPath: /opt/render/project/src/uploads
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: rovara-db
+          property: connectionString
+      # the public address, no trailing slash, e.g. https://rovara-website.onrender.com (change it when you add your own domain)
+      - key: PUBLIC_URL
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: TO_EMAIL
+        sync: false
+      - key: FROM_EMAIL
+        sync: false
+      # first admin login, created on the first start only. Choose a new strong password.
+      - key: CRM_ADMIN_EMAIL
+        sync: false
+      - key: CRM_ADMIN_PASSWORD
+        sync: false
+      # keep a TEST key (sk_test_...) until everything works. Live keys also need PAYSTACK_ALLOW_LIVE=yes, added by hand later.
+      - key: PAYSTACK_SECRET_KEY
+        sync: false
