@@ -22,21 +22,24 @@ const RB = {
   badge() { document.querySelectorAll(".bk").forEach(e => { const n = this.get().length; e.textContent = n; e.style.display = n ? "inline-block" : "none"; }); }
 };
 
+// a plain item is [file, label]; a group is [label, [[file, label], ...]] and becomes a dropdown
 const NAV = [
   ["index.html","Home"],
-  ["motors.html","Motors"],
-  ["homes.html","Homes"],
-  ["technology.html","Technology"],
-  ["trading.html","Trading"],
+  ["Services", [["motors.html","ROVARA Motors"],["homes.html","ROVARA Homes"],["technology.html","ROVARA Technology"],["trading.html","ROVARA Trading"]]],
   ["catalogue.html","Catalogue"],
-  ["about.html","About Us"],
-  ["supplier.html","Become a Supplier"],
-  ["investor.html","Become an Investor"]
+  ["Partner With Us", [["supplier.html","Become a Supplier"],["investor.html","Become an Investor"]]],
+  ["about.html","About Us"]
 ];
 
 (function(){
   const page = (location.pathname.split("/").pop() || "index.html");
-  const links = NAV.map(([h,t])=>`<li><a href="${h}" class="${h===page?'active':''}">${t}</a></li>`).join("");
+  const links = NAV.map(([h,t])=>{
+    if (Array.isArray(t)) { // dropdown group
+      const on = t.some(([x])=>x===page);
+      return `<li class="has-sub${on?' on':''}"><button type="button" class="sub-toggle${on?' active':''}" aria-expanded="false" aria-haspopup="true">${h}</button><ul class="sub">${t.map(([x,y])=>`<li><a href="${x}" class="${x===page?'active':''}">${y}</a></li>`).join("")}</ul></li>`;
+    }
+    return `<li><a href="${h}" class="${h===page?'active':''}">${t}</a></li>`;
+  }).join("");
   document.getElementById("site-header").innerHTML = `
   <header class="site-header"><div class="wrap nav">
     <a class="logo" href="index.html" aria-label="ROVARA International Ltd – home"><img src="assets/brand/logo-header.png" alt="ROVARA International Ltd"></a>
@@ -46,6 +49,11 @@ const NAV = [
   RB.badge();
   const burger = document.querySelector(".burger"), menu = document.querySelector(".menu");
   burger.onclick = () => { const o = menu.classList.toggle("open"); burger.setAttribute("aria-expanded", o); };
+  // dropdowns: open on click/tap (hover also works on desktop through CSS); close on outside click or Escape
+  const closeSubs = except => menu.querySelectorAll(".has-sub").forEach(li => { if (li !== except) { li.classList.remove("open"); li.querySelector(".sub-toggle").setAttribute("aria-expanded", "false"); } });
+  menu.querySelectorAll(".sub-toggle").forEach(b => b.onclick = e => { e.stopPropagation(); const li = b.parentElement, o = !li.classList.contains("open"); closeSubs(li); li.classList.toggle("open", o); b.setAttribute("aria-expanded", o); });
+  document.addEventListener("click", e => { if (!e.target.closest(".has-sub")) closeSubs(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeSubs(); });
 
   document.getElementById("site-footer").innerHTML = `
   <footer class="site-footer"><div class="wrap">

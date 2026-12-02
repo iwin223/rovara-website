@@ -297,3 +297,22 @@ input:focus,select:focus,textarea:focus{border-color:var(--navy);box-shadow:0 0 
 [hidden]{display:none!important}
 .pd-alert{margin-top:16px;padding:14px 16px;border:1px dashed var(--line);border-radius:14px}
 .pd-arow{display:flex;gap:10px;margin:8px 0}.pd-arow input{flex:1}
+
+/* header dropdowns (Services, Partner With Us) */
+.menu .has-sub{position:relative}
+.menu .sub-toggle{font:inherit;font-size:.88rem;padding:8px 9px;border:0;border-radius:8px;background:none;color:var(--navy);cursor:pointer;white-space:nowrap;letter-spacing:.02em;display:inline-flex;align-items:center;gap:6px}
+.menu .sub-toggle::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .2s}
+.menu .has-sub.open>.sub-toggle::after{transform:rotate(-135deg) translateY(-1px)}
+.menu .sub-toggle:hover,.menu .sub-toggle.active,.menu .has-sub.open>.sub-toggle{color:var(--navy);background:var(--card)}
+.menu .sub-toggle:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.menu .sub{list-style:none;margin:0;padding:8px;position:absolute;top:100%;left:0;min-width:230px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 22px 50px -24px rgba(11,45,107,.45);display:none;z-index:60}
+.menu .has-sub.open>.sub{display:block}
+@media(hover:hover) and (min-width:1181px){.menu .has-sub:hover>.sub{display:block}}
+.menu .sub a{display:block;padding:10px 14px;border-radius:9px;white-space:nowrap}
+.menu .sub a::after{display:none}
+.menu .sub a:hover,.menu .sub a.active{background:var(--card)}
+@media(max-width:1180px){
+  .menu .has-sub{display:block}
+  .menu .sub-toggle{width:100%;justify-content:space-between;padding:12px}
+  .menu .sub{position:static;box-shadow:none;border:0;border-left:2px solid var(--gold);border-radius:0;margin:2px 0 6px 12px;padding:2px 0 2px 6px;min-width:0;background:transparent}
+}
