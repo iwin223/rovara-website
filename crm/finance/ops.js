@@ -457,4 +457,4 @@ async function backfill(db, user, { invoices = true, payments = true, costs = tr
 }
 
 module.exports = { cnNo, scNo, calcCredit, cnBalance, createCreditNote, updateCreditNote, issueCreditNote, applyCredit, removeCreditAllocation, refundCreditNote, voidCreditRefund, voidCreditNote, scBalance, createSupplierCredit, applySupplierCredit, removeSupplierAllocation, supplierCreditRefund, voidSupplierRefund, voidSupplierCredit, billSettled, invNo, billNo, jvNo, rcNo, addDays, calcInvoice, createInvoice, updateInvoice, invoiceBalance, refreshInvoiceStatus, issueInvoice, voidInvoice, receiptUnapplied, customerCredit,
-  recordReceipt, allocate, unallocate, voidReceipt, transfer, createBill, billPaid, payBill, voidBillPayment, voidBill, spend, voidJournalWithCosts, crmPaymentCreated, crmPaymentDeleted, crmCostCreated, crmCostDeleted, backfill };
+  recordReceipt, customerCredit, allocate, unallocate, voidReceipt, transfer, createBill, billPaid, payBill, voidBillPayment, voidBill, spend, voidJournalWithCosts, crmPaymentCreated, crmPaymentDeleted, crmCostCreated, crmCostDeleted, backfill };

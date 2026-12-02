@@ -17,6 +17,8 @@ const usd = n => "$" + Number(n).toLocaleString("en-US", { minimumFractionDigits
 const cash = (minor, cur) => cur + " " + (minor / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const r2 = n => Math.round((Number(n) + Number.EPSILON) * 100) / 100;
 const esc = mail.esc;
+// a Paystack amount in the charge currency's minor units, in USD cents at the rate this payment was charged at
+const feeUsdC = (minor, row) => !(minor > 0) ? 0 : Math.round(minor / Number(row.rate || 1));
 
 async function config() {
   const rows = await q("SELECT key,value FROM settings WHERE key LIKE 'pay.%'"), s = Object.fromEntries(rows.map(r => [r.key.slice(4), r.value]));
@@ -139,7 +141,11 @@ async function settle(reference) {
         if (amt > 0) b.allocations = [{ invoice_id: cur.invoice_id, amount_c: amt }]; else b.autoApply = false;
       }
       const rid = await FO.recordReceipt(db, b, null);
-      await db.run("UPDATE online_payments SET status='paid', receipt_id=$1, channel=$2, fee_minor=$3, paid_at=now(), note=NULL WHERE id=$4", [rid, d.channel || null, Number(d.fees) || 0, cur.id]);
+      // Paystack keeps its fee out of what it pays to the bank: move it from the clearing account to bank charges now
+      const fee = Number(d.fees) || 0, feeC = feeUsdC(fee, cur);
+      let fj = null;
+      if (feeC > 0) fj = await L.post(db, { date: L.today(), memo: `Paystack fee on ${reference}`, ref: reference, source: "paystack_fee", sourceId: rid, lines: [{ account: "exp_bank", debit_c: feeC, memo: "Paystack fee" }, { account: "card", credit_c: feeC, memo: "Paystack fee" }] });
+      await db.run("UPDATE online_payments SET status='paid', receipt_id=$1, channel=$2, fee_minor=$3, fee_journal_id=$4, paid_at=now(), note=NULL WHERE id=$5", [rid, d.channel || null, fee, fj, cur.id]);
       fresh = true;
     });
   } catch (e) {
@@ -156,6 +162,89 @@ async function settle(reference) {
   return done;
 }
 
+// ---------- refunds made at Paystack ----------
+// Paystack's own list of refunds for a payment is the single source of truth (the webhook only tells us to look).
+// A processed refund is booked once: if the customer's money was already applied to an invoice, that application is undone first.
+async function bookRefund(paymentId, paystackId) {
+  let result = null;
+  try {
+    await L.tx(async db => {
+      const rf = await db.one("SELECT * FROM online_refunds WHERE payment_id=$1 AND paystack_id=$2 FOR UPDATE", [paymentId, paystackId]);
+      if (!rf || rf.pstatus !== "processed" || rf.receipt_id) return;
+      const pay = await db.one("SELECT * FROM online_payments WHERE id=$1", [paymentId]);
+      if (rf.currency !== pay.currency) throw new Error(`The refund is in ${rf.currency} but the payment was in ${pay.currency}`);
+      const totalC = L.toC(pay.amount_usd), prior = await db.one("SELECT COALESCE(SUM(amount_minor),0)::bigint AS m, COALESCE(SUM(usd_c),0)::bigint AS c FROM online_refunds WHERE payment_id=$1 AND receipt_id IS NOT NULL", [paymentId]), before = Number(prior.m);
+      if (before + Number(rf.amount_minor) > Number(pay.charge_minor)) throw new Error("Refunds on this payment add up to more than was charged");
+      // the share of the USD amount that this refund represents (the last refund takes the remainder so nothing is left over)
+      const usdC = before + Number(rf.amount_minor) === Number(pay.charge_minor) ? totalC - Number(prior.c) : Math.round(Number(rf.amount_minor) / Number(pay.charge_minor) * totalC);
+      if (!(usdC > 0)) throw new Error("Nothing left to refund on this payment");
+      let credit = await FO.customerCredit(db, pay.customer_id);
+      if (credit < usdC && pay.receipt_id) { // free the money by un-applying the invoices this payment was applied to, newest first
+        for (const a of await db.q("SELECT id FROM fin_allocations WHERE receipt_id=$1 ORDER BY id DESC", [pay.receipt_id])) {
+          await FO.unallocate(db, a.id, null); credit = await FO.customerCredit(db, pay.customer_id); if (credit >= usdC) break;
+        }
+      }
+      if (credit < usdC) throw new Error("The customer no longer has this much credit on account (was the payment voided in Finance?)");
+      const rid = await FO.recordReceipt(db, { customer_id: pay.customer_id, deal_id: pay.deal_id, kind: "refund", amount_c: Number(usdC), method: "Paystack", reference: "RF-" + paystackId, memo: `Paystack refund on ${pay.reference}` }, null);
+      await db.run("UPDATE online_refunds SET receipt_id=$1, usd_c=$2, note=NULL, recorded_at=now() WHERE id=$3", [rid, Number(usdC), rf.id]);
+      result = { usdC: Number(usdC), pay };
+    });
+  } catch (e) {
+    console.error("recording refund failed:", paymentId, paystackId, e.message);
+    const msg = e.message.slice(0, 280); // a note that is already this message (maybe marked [told]) stays as it is
+    await run("UPDATE online_refunds SET note = CASE WHEN note LIKE $1 || '%' THEN note ELSE $1 END WHERE payment_id=$2 AND paystack_id=$3 AND receipt_id IS NULL", [msg, paymentId, paystackId]);
+    return { failed: e.message };
+  }
+  return result;
+}
+
+async function checkRefunds(reference) {
+  const row = await one("SELECT * FROM online_payments WHERE reference=$1 AND status='paid'", [reference]); if (!row || !keyOk() || row.test_mode !== testMode()) return 0;
+  let list; try { list = await paystack("/refund?reference=" + encodeURIComponent(reference)); } catch (e) { console.error("paystack refund list failed:", e.message); return 0; }
+  await run("UPDATE online_payments SET refunds_checked_at=now() WHERE id=$1", [row.id]);
+  for (const r of Array.isArray(list) ? list : []) {
+    if (r.id == null || !(Number(r.amount) > 0)) continue;
+    await run("INSERT INTO online_refunds(payment_id,paystack_id,amount_minor,currency,pstatus) VALUES($1,$2,$3,$4,$5) ON CONFLICT(payment_id,paystack_id) DO UPDATE SET pstatus=EXCLUDED.pstatus", [row.id, String(r.id), Math.round(Number(r.amount)), String(r.currency || row.currency), String(r.status || "pending").toLowerCase()]);
+  }
+  // also retries refunds that were seen earlier but could not be booked
+  let n = 0;
+  for (const rf of await q("SELECT paystack_id, amount_minor, currency FROM online_refunds WHERE payment_id=$1 AND pstatus='processed' AND receipt_id IS NULL ORDER BY id", [row.id])) {
+    const res = await bookRefund(row.id, rf.paystack_id), amt = cash(Number(rf.amount_minor), rf.currency), cust = await one("SELECT name FROM customers WHERE id=$1", [row.customer_id]);
+    if (res?.usdC) {
+      n++;
+      await audit.write({ req: null, user: null, name: "Paystack", action: "payment.refund", entity: "deal", entityId: row.deal_id, summary: `Paystack refunded ${amt} (${usd(res.usdC / 100)}), ref ${reference}` });
+      await tellStaff(row, `Refund recorded: ${usd(res.usdC / 100)} to ${cust?.name || "customer"}`, `<p>A refund of <b>${esc(amt)}</b> was made at Paystack for <b>${esc(cust?.name)}</b> and has been recorded in Finance (${usd(res.usdC / 100)}). Any invoice this payment had been applied to is open again.</p><p>Reference ${esc(reference)}</p>`);
+    } else if (res?.failed) {
+      const flagged = await one("SELECT 1 AS x FROM online_refunds WHERE payment_id=$1 AND paystack_id=$2 AND receipt_id IS NULL AND note IS NOT NULL AND note NOT LIKE '%[told]'", [row.id, rf.paystack_id]);
+      if (flagged) {
+        await run("UPDATE online_refunds SET note = note || ' [told]' WHERE payment_id=$1 AND paystack_id=$2", [row.id, rf.paystack_id]);
+        await tellStaff(row, "Refund needs recording by hand", `<p>Paystack refunded <b>${esc(amt)}</b> on payment ${esc(reference)} (${esc(cust?.name)}), but it could not be recorded automatically: ${esc(res.failed)}</p><p>Record the refund in Finance, then it will not be asked again.</p>`);
+      }
+    }
+  }
+  return n;
+}
+
+async function sweepRefunds() {
+  if (!keyOk()) return 0;
+  const rows = await q(`SELECT reference FROM online_payments p WHERE status='paid' AND test_mode=$1 AND paid_at > now() - interval '60 days'
+    AND (refunds_checked_at IS NULL OR refunds_checked_at < now() - CASE WHEN paid_at > now() - interval '7 days' THEN interval '1 hour' ELSE interval '12 hours' END
+      OR EXISTS (SELECT 1 FROM online_refunds f WHERE f.payment_id=p.id AND f.pstatus='processed' AND f.receipt_id IS NULL AND COALESCE(f.note,'') NOT LIKE '%[told]'))
+    ORDER BY id LIMIT 40`, [testMode()]);
+  for (const r of rows) await checkRefunds(r.reference);
+  return rows.length;
+}
+
+// a customer disputing a card payment: never booked automatically, only flagged so someone looks at it
+async function noteDispute(ev) {
+  const d = ev.data || {}, ref = d.transaction?.reference || d.transaction_reference; if (!ref) return;
+  const row = await one("SELECT * FROM online_payments WHERE reference=$1", [String(ref)]); if (!row) return;
+  const text = `${ev.event === "charge.dispute.resolve" ? "Dispute resolved" : "Dispute raised"}${d.status ? " (" + String(d.status).slice(0, 40) + ")" : ""}${d.resolution ? ", outcome: " + String(d.resolution).slice(0, 40) : ""}`;
+  if (row.dispute === text) return;
+  await run("UPDATE online_payments SET dispute=$1 WHERE id=$2", [text, row.id]);
+  await tellStaff(row, "Customer dispute on an online payment", `<p>${esc(text)}</p><p>Payment ${esc(ref)} (${usd(row.amount_usd)}). Respond in the Paystack dashboard. Nothing has been changed in Finance; if the money is taken back, it will arrive as a refund or a lower payout and needs recording by hand.</p>`);
+}
+
 // catches payments whose customer closed the browser and whose webhook never arrived
 async function sweep() {
   if (!keyOk()) return 0;
@@ -164,7 +253,10 @@ async function sweep() {
   for (const r of rows) await settle(r.reference);
   return rows.length;
 }
-function startSweeper() { const t = () => sweep().catch(e => console.error("payment sweep:", e.message)); setTimeout(t, 25000); setInterval(t, 5 * 60 * 1000); }
+function startSweeper() {
+  const t = () => sweep().catch(e => console.error("payment sweep:", e.message)), r = () => sweepRefunds().catch(e => console.error("refund sweep:", e.message));
+  setTimeout(t, 25000); setInterval(t, 5 * 60 * 1000); setTimeout(r, 60000); setInterval(r, 30 * 60 * 1000);
+}
 
 // ---------- public ----------
 const hits = new Map();
@@ -193,6 +285,8 @@ async function publicHandle(req, res, url) {
     try {
       const ev = JSON.parse(raw);
       if (ev.event === "charge.success" && ev.data?.reference) { const row = await settle(String(ev.data.reference)); if (row && row.status === "pending") return json(500, { error: "Try again" }); }
+      else if (/^refund\./.test(String(ev.event)) && (ev.data?.transaction_reference || ev.data?.transaction?.reference)) await checkRefunds(String(ev.data.transaction_reference || ev.data.transaction.reference));
+      else if (/^charge\.dispute\./.test(String(ev.event))) await noteDispute(ev);
       return json(200, { ok: true });
     } catch (e) { console.error("webhook:", e); return json(500, { error: "Server error" }); }
   }
@@ -211,8 +305,10 @@ async function route(ctx) {
   audit.skip();
   if (!canViewFin(user)) throw new HttpError(403, "Online payments are available to finance roles, managers and administrators");
   if (p === "/online-payments" && m === "GET") {
-    const rows = await q(`SELECT o.id,o.reference,o.deal_id,o.invoice_id,o.purpose,o.amount_usd,o.currency,o.rate,o.charge_minor::float8 AS charge_minor,o.fee_minor::float8 AS fee_minor,o.status,o.channel,o.note,o.test_mode,o.created_at,o.paid_at,c.name AS customer_name
+    const rows = await q(`SELECT o.id,o.reference,o.deal_id,o.invoice_id,o.purpose,o.amount_usd,o.currency,o.rate,o.charge_minor::float8 AS charge_minor,o.fee_minor::float8 AS fee_minor,o.status,o.channel,o.note,o.test_mode,o.created_at,o.paid_at,o.dispute,o.fee_journal_id,c.name AS customer_name
       FROM online_payments o LEFT JOIN customers c ON c.id=o.customer_id ORDER BY o.id DESC LIMIT 300`);
+    const refunds = await q("SELECT id,payment_id,amount_minor::float8 AS amount_minor,currency,pstatus,receipt_id,usd_c::float8 AS usd_c,note FROM online_refunds WHERE payment_id = ANY($1) ORDER BY id", [rows.map(r => r.id)]);
+    for (const r of rows) { r.fee_usd = r.fee_minor > 0 ? feeUsdC(r.fee_minor, { rate: r.rate }) / 100 : 0; r.refunds = refunds.filter(f => f.payment_id === r.id); }
     return send(200, { config: await config(), webhook_url: mail.BASE() + "/api/public/paystack/webhook", can_edit: isFin(user), rows });
   }
   if (p === "/online-payments/settings" && m === "PUT") {
@@ -227,9 +323,9 @@ async function route(ctx) {
   }
   if ((mm = p.match(/^\/online-payments\/(\d+)\/check$/)) && m === "POST") {
     const r = await one("SELECT reference FROM online_payments WHERE id=$1", [Number(mm[1])]); if (!r) throw new HttpError(404, "Payment not found");
-    const row = await settle(r.reference); return send(200, { status: row.status, note: row.note });
+    const row = await settle(r.reference), refunds = row.status === "paid" ? await checkRefunds(r.reference) : 0; return send(200, { status: row.status, note: row.note, refunds });
   }
   return false;
 }
 
-module.exports = { publicHandle, route, payBox, payable, tellStaff, settle, sweep, startSweeper, config };
+module.exports = { publicHandle, route, payBox, payable, tellStaff, settle, sweep, sweepRefunds, checkRefunds, startSweeper, config };

@@ -236,6 +236,12 @@ CREATE TABLE IF NOT EXISTS online_payments(
   amount_usd DOUBLE PRECISION NOT NULL, currency TEXT NOT NULL, rate DOUBLE PRECISION NOT NULL, charge_minor BIGINT NOT NULL, fee_minor BIGINT, status TEXT NOT NULL DEFAULT 'pending', channel TEXT,
   receipt_id INT, email TEXT, return_path TEXT NOT NULL, checkout_url TEXT, note TEXT, test_mode BOOLEAN NOT NULL DEFAULT true, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), paid_at TIMESTAMPTZ);
 CREATE INDEX IF NOT EXISTS online_payments_status ON online_payments(status, created_at);
+ALTER TABLE online_payments ADD COLUMN IF NOT EXISTS fee_journal_id INT;
+ALTER TABLE online_payments ADD COLUMN IF NOT EXISTS dispute TEXT;
+ALTER TABLE online_payments ADD COLUMN IF NOT EXISTS refunds_checked_at TIMESTAMPTZ;
+CREATE TABLE IF NOT EXISTS online_refunds(
+  id SERIAL PRIMARY KEY, payment_id INT NOT NULL REFERENCES online_payments(id) ON DELETE CASCADE, paystack_id TEXT NOT NULL, amount_minor BIGINT NOT NULL, currency TEXT NOT NULL, pstatus TEXT NOT NULL,
+  receipt_id INT, usd_c BIGINT, note TEXT, created_at TIMESTAMPTZ NOT NULL DEFAULT now(), recorded_at TIMESTAMPTZ, UNIQUE(payment_id, paystack_id));
 CREATE TABLE IF NOT EXISTS bank_transfers(
   id SERIAL PRIMARY KEY, customer_id INT NOT NULL, deal_id INT REFERENCES deals(id) ON DELETE SET NULL, quote_id INT, invoice_id INT, purpose TEXT NOT NULL, amount_due DOUBLE PRECISION NOT NULL,
   amount_claimed DOUBLE PRECISION NOT NULL, currency TEXT NOT NULL, paid_on DATE NOT NULL, sender TEXT NOT NULL, bank_ref TEXT, return_path TEXT NOT NULL, stored_name TEXT NOT NULL, file_hash TEXT NOT NULL, file_size INT NOT NULL,
