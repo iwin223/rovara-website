@@ -3,7 +3,7 @@
    While it is empty, forms fall back to opening the visitor's email app addressed to CONTACT_EMAIL. */
 const CONFIG = {
   FORM_ENDPOINT: "/api/submit",
-  CONTACT_EMAIL: "info@rovara.example",   // TODO: replace with real address
+  CONTACT_EMAIL: "info@rovaraint.com",
   PHONE: "+000 000 000 000",              // TODO: replace
   ADDRESS: "Head Office address here",    // TODO: replace
   WHATSAPP: ""                            // e.g. "+233201234567" (shows a WhatsApp button on product pages when set)
