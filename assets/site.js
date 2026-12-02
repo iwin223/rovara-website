@@ -4,9 +4,9 @@
 const CONFIG = {
   FORM_ENDPOINT: "/api/submit",
   CONTACT_EMAIL: "info@rovaraint.com",
-  PHONE: "+000 000 000 000",              // TODO: replace
+  PHONE: "+233 24 507 1299",
   ADDRESS: "Head Office address here",    // TODO: replace
-  WHATSAPP: ""                            // e.g. "+233201234567" (shows a WhatsApp button on product pages when set)
+  WHATSAPP: "+233245071299"               // shows a WhatsApp button on product pages (international format, digits only matter)
 };
 
 // Enquiry basket: lives in the visitor's browser until they send the enquiry.
