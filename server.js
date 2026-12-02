@@ -1,12 +1,11 @@
-// ROVARA site server: serves the static site and emails form submissions through Resend.
-// Zero dependencies. Run:  node --env-file=.env server.js
+// ROVARA site server: serves the static site and emails form submissions through Gmail / Google Workspace SMTP.
+// Run:  node --env-file=.env server.js
 const http = require("http"), fs = require("fs"), path = require("path");
 
 const PORT = process.env.PORT || 8050;
 const TO = process.env.TO_EMAIL;
-const FROM = process.env.FROM_EMAIL || "ROVARA Website <onboarding@resend.dev>";
-const KEY = process.env.RESEND_API_KEY;
 const ROOT = __dirname;
+const mail = require("./crm/mail");
 const crmDb = require("./crm/db"), crm = require("./crm/api"), catalog = require("./crm/catalog");
 const CRM_PUBLIC = path.join(ROOT, "crm", "public");
 const LOG = path.join(ROOT, "submissions.jsonl");
@@ -28,18 +27,13 @@ async function sendMail(form, data) {
   const text = Object.entries(data).map(([k, v]) => `${k}: ${v}`).join("\n");
   const subjectName = data.name || data.company || data.contact || data.organisation || "website visitor";
   const body = {
-    from: FROM, to: [TO],
+    to: TO,
     subject: `[ROVARA] ${form} – ${String(subjectName).slice(0, 60).replace(/[\r\n]/g, " ")}`,
     html: `<h2 style="font-family:sans-serif">${esc(form)}</h2><table style="font-family:sans-serif;font-size:14px;border-collapse:collapse">${rows}</table>`,
     text
   };
   if (validEmail(data.email)) body.reply_to = data.email;
-  const r = await fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: { Authorization: `Bearer ${KEY}`, "Content-Type": "application/json" },
-    body: JSON.stringify(body)
-  });
-  if (!r.ok) throw new Error(`Resend ${r.status}: ${await r.text()}`);
+  await mail.sendStrict(body);
 }
 
 async function handleSubmit(req, res) {
@@ -116,6 +110,6 @@ crmDb.init().then(() => require("./crm/finance/ledger").ensureChart()).then(() =
   require("./crm/finance/extras").startScheduler();
   server.listen(PORT, () => {
     console.log(`ROVARA running on http://localhost:${PORT}`);
-    if (!KEY || !TO) console.warn("WARNING: RESEND_API_KEY or TO_EMAIL missing in .env. Forms will fail to email (submissions still logged).");
+    if (!mail.smtpOn() || !TO) console.warn("WARNING: SMTP_USER, SMTP_PASS or TO_EMAIL missing in .env. Forms will fail to email (submissions still logged).");
   });
 }).catch(e => { console.error("Database startup failed:", e.message); process.exit(1); });

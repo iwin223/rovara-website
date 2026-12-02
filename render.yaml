@@ -30,11 +30,14 @@ services:
       # the public address, no trailing slash, e.g. https://rovara-website.onrender.com (change it when you add your own domain)
       - key: PUBLIC_URL
         sync: false
-      - key: RESEND_API_KEY
+      # email goes out through your Google Workspace mailbox (SMTP_PASS is a Google app password)
+      - key: SMTP_USER
         sync: false
-      - key: TO_EMAIL
+      - key: SMTP_PASS
         sync: false
       - key: FROM_EMAIL
+        sync: false
+      - key: TO_EMAIL
         sync: false
       # first admin login, created on the first start only. Choose a new strong password.
       - key: CRM_ADMIN_EMAIL

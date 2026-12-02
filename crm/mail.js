@@ -1,4 +1,5 @@
-// Outbound email for the CRM (Resend). Never throws: failures are logged.
+// Outbound email (Google Workspace / Gmail SMTP). send() never throws: failures are logged.
+const nodemailer = require("nodemailer");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const BASE = () => (process.env.PUBLIC_URL || `http://localhost:${process.env.PORT || 8050}`).replace(/\/$/, "");
 
@@ -9,16 +10,29 @@ function layout(title, bodyHtml, cta) {
   ${cta ? `<p style="margin-top:20px"><a href="${esc(cta)}" style="background:#0B2D6B;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600">Open in CRM</a></p>` : ""}</div></div>`;
 }
 
-async function send({ to, subject, html, text, reply_to }) {
-  if (!process.env.RESEND_API_KEY || !to) return false;
-  try {
-    const r = await fetch("https://api.resend.com/emails", {
-      method: "POST", headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, "Content-Type": "application/json" },
-      body: JSON.stringify({ from: process.env.FROM_EMAIL || "ROVARA CRM <onboarding@resend.dev>", to: [to], subject, html, text, ...(reply_to ? { reply_to } : {}) })
-    });
-    if (!r.ok) { console.error("CRM mail failed:", r.status, (await r.text()).slice(0, 200)); return false; }
-    return true;
-  } catch (e) { console.error("CRM mail error:", e.message); return false; }
+// SMTP login of the mailbox that sends (Google Workspace: an app password, not the normal password)
+const smtpOn = () => !!(process.env.SMTP_USER && process.env.SMTP_PASS);
+let tp = null;
+function transport() {
+  if (!tp) {
+    const port = Number(process.env.SMTP_PORT) || 465;
+    tp = nodemailer.createTransport({ host: process.env.SMTP_HOST || "smtp.gmail.com", port, secure: port === 465, pool: true, maxConnections: 2,
+      auth: { user: process.env.SMTP_USER, pass: String(process.env.SMTP_PASS).split(" ").join("") }, connectionTimeout: 15000, greetingTimeout: 15000, socketTimeout: 25000 });
+  }
+  return tp;
+}
+// the sender must be the mailbox itself (or an alias set up under "Send mail as" in Gmail)
+const FROM = () => process.env.FROM_EMAIL || `ROVARA <${process.env.SMTP_USER}>`;
+
+// throws when the message could not be sent (used where the caller must know)
+async function sendStrict({ to, subject, html, text, reply_to }) {
+  if (!smtpOn()) throw new Error("Email is not set up: add SMTP_USER and SMTP_PASS");
+  await transport().sendMail({ from: FROM(), to, subject, html, text, ...(reply_to ? { replyTo: reply_to } : {}) });
+}
+// never throws: returns true when sent
+async function send(msg) {
+  if (!smtpOn() || !msg.to) return false;
+  try { await sendStrict(msg); return true; } catch (e) { console.error("CRM mail error:", e.message); return false; }
 }
 
-module.exports = { send, layout, esc, BASE };
+module.exports = { send, sendStrict, smtpOn, layout, esc, BASE };

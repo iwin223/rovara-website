@@ -168,7 +168,7 @@ async function route(ctx) {
       const ok = await mail.send({ to: d.email, reply_to: user.email, subject: `Quotation ${qNumber(id)} from ${process.env.COMPANY_NAME || "ROVARA International Ltd"}`,
         html: mail.layout(`Your quotation ${qNumber(id)}`, `<p>Hello ${mail.esc(d.name)},</p><p>Thank you for your enquiry. Your quotation for <b>${usd(qt.total)}</b> is ready${qt.valid_until ? ", valid until <b>" + qt.valid_until + "</b>" : ""}. You can view it, print it and accept it online.</p><p>Questions? Just reply to this email.</p>`, link).replace("Open in CRM", "View quotation"),
         text: `Hello ${d.name}, your quotation ${qNumber(id)} (${usd(qt.total)}) is ready: ${link}` });
-      if (!ok) throw new HttpError(502, "Email could not be sent. Check Resend settings, or use “Mark as sent” and share the link.");
+      if (!ok) throw new HttpError(502, "Email could not be sent. Check the email settings, or use “Mark as sent” and share the link.");
     }
     await run("UPDATE quotes SET status='sent', sent_at=now() WHERE id=$1", [id]); await syncDealValue(qt.deal_id);
     await ctx.log(qt.deal_id, d.customer_id, user.id, "quote", b.method === "manual" ? `${qNumber(id)} marked as sent` : `${qNumber(id)} emailed to ${d.email}`);
