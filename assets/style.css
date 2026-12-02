@@ -89,7 +89,8 @@ textarea{min-height:120px;resize:vertical}
 
 /* footer */
 .site-footer{border-top:1px solid var(--line);background:var(--bg2);padding:48px 0 24px;margin-top:0}
-.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:30px}
+.foot{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr 1.2fr;gap:30px}
+@media(max-width:1000px){.foot{grid-template-columns:1fr 1fr 1fr}}
 @media(max-width:800px){.foot{grid-template-columns:1fr 1fr}}
 .foot h4{margin:0 0 12px;font-size:.85rem;letter-spacing:.1em;text-transform:uppercase}
 .foot a{display:block;color:var(--muted);padding:3px 0;font-size:.93rem}

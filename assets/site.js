@@ -60,8 +60,9 @@ const NAV = [
     <div class="foot">
       <div><a class="logo plate" href="index.html" aria-label="ROVARA International Ltd – home"><img src="assets/brand/logo-full.png" alt="ROVARA International Ltd"></a>
         <p style="margin-top:14px">Connecting Markets, Creating Value.</p></div>
-      <div><h4>Divisions</h4><a href="motors.html">ROVARA Motors</a><a href="homes.html">ROVARA Homes</a><a href="technology.html">ROVARA Technology</a><a href="trading.html">ROVARA Trading</a></div>
-      <div><h4>Company</h4><a href="about.html">About Us</a><a href="supplier.html">Become a Supplier</a><a href="investor.html">Become an Investor</a><a href="catalogue.html">Online Catalogue</a><a href="enquiry.html">My Enquiry</a><a href="track.html">Track My Order</a></div>
+      <div><h4>Services</h4><a href="motors.html">ROVARA Motors</a><a href="homes.html">ROVARA Homes</a><a href="technology.html">ROVARA Technology</a><a href="trading.html">ROVARA Trading</a></div>
+      <div><h4>Partner With Us</h4><a href="supplier.html">Become a Supplier</a><a href="investor.html">Become an Investor</a></div>
+      <div><h4>Company</h4><a href="about.html">About Us</a><a href="catalogue.html">Online Catalogue</a><a href="enquiry.html">My Enquiry</a><a href="track.html">Track My Order</a></div>
       <div><h4>Contact</h4><a href="mailto:${CONFIG.CONTACT_EMAIL}">${CONFIG.CONTACT_EMAIL}</a><a href="tel:${CONFIG.PHONE.replace(/\s/g,'')}">${CONFIG.PHONE}</a><span class="small" style="color:var(--muted)">${CONFIG.ADDRESS}</span></div>
     </div>
     <div class="copy">© ${new Date().getFullYear()} ROVARA International Ltd. All rights reserved.</div>
