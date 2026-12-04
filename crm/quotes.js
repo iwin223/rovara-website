@@ -166,7 +166,7 @@ async function route(ctx) {
     if (b.method !== "manual") {
       if (!d.email) throw bad("This customer has no email address. Add one, or choose “Mark as sent” and share the link yourself.");
       const ok = await mail.send({ to: d.email, reply_to: user.email, subject: `Quotation ${qNumber(id)} from ${process.env.COMPANY_NAME || "ROVARA International Ltd"}`,
-        html: mail.layout(`Your quotation ${qNumber(id)}`, `<p>Hello ${mail.esc(d.name)},</p><p>Thank you for your enquiry. Your quotation for <b>${usd(qt.total)}</b> is ready${qt.valid_until ? ", valid until <b>" + qt.valid_until + "</b>" : ""}. You can view it, print it and accept it online.</p><p>Questions? Just reply to this email.</p>`, link).replace("Open in ERP", "View quotation"),
+        html: mail.layout(`Your quotation ${qNumber(id)}`, `<p>Hello ${mail.esc(d.name)},</p><p>Thank you for your enquiry. Your quotation for <b>${usd(qt.total)}</b> is ready${qt.valid_until ? ", valid until <b>" + qt.valid_until + "</b>" : ""}. You can view it, print it and accept it online.</p><p>Questions? Just reply to this email.</p>`, link).replace("View online", "View quotation"),
         text: `Hello ${d.name}, your quotation ${qNumber(id)} (${usd(qt.total)}) is ready: ${link}` });
       if (!ok) throw new HttpError(502, "Email could not be sent. Check the email settings, or use “Mark as sent” and share the link.");
     }
