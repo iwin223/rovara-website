@@ -214,7 +214,7 @@ function notifyAssigned(userId, subject, bodyHtml, path) {
   (async () => {
     const u = await one("SELECT email,name,is_demo FROM users WHERE id=$1", [userId]);
     if (!u || u.is_demo) return;
-    await mail.send({ to: u.email, subject: "[ROVARA CRM] " + subject, html: mail.layout(subject, bodyHtml, mail.BASE() + path), text: subject + "\n" + mail.BASE() + path });
+    await mail.send({ to: u.email, subject: "[ROVARA ERP] " + subject, html: mail.layout(subject, bodyHtml, mail.BASE() + path), text: subject + "\n" + mail.BASE() + path });
   })().catch(e => console.error("notify failed:", e.message));
 }
 
@@ -234,7 +234,7 @@ async function runDigest({ dry = false } = {}) {
     const html = mail.layout(`Good morning ${u.name.split(" ")[0]}: ${overdue.length} overdue, ${due.length} due today`,
       `${overdue.length ? `<p style="color:#b42318;font-weight:700">Overdue</p><ul>${overdue.map(li).join("")}</ul>` : ""}${due.length ? `<p style="font-weight:700">Due today</p><ul>${due.map(li).join("")}</ul>` : ""}`, mail.BASE() + "/crm/#/tasks");
     out.push({ user: u.name, overdue: overdue.length, today: due.length });
-    if (!dry) await mail.send({ to: u.email, subject: `[ROVARA CRM] ${overdue.length} overdue, ${due.length} due today`, html, text: `${overdue.length} overdue, ${due.length} due today. ${mail.BASE()}/crm/#/tasks` });
+    if (!dry) await mail.send({ to: u.email, subject: `[ROVARA ERP] ${overdue.length} overdue, ${due.length} due today`, html, text: `${overdue.length} overdue, ${due.length} due today. ${mail.BASE()}/crm/#/tasks` });
   }
   return out;
 }
@@ -283,7 +283,7 @@ async function createResetLink(userId) {
   return `${mail.BASE()}/crm/#/reset/${tok}`;
 }
 async function emailResetLink(u, link, intro) {
-  return mail.send({ to: u.email, subject: "[ROVARA CRM] Reset your password", html: mail.layout("Reset your password", `<p>Hello ${mail.esc(u.name)},</p><p>${intro} This link works once and expires in 1 hour. If you did not ask for this, you can ignore this email.</p>`, link).replace("Open in CRM", "Choose a new password"), text: `Reset your ROVARA CRM password (valid 1 hour): ${link}` });
+  return mail.send({ to: u.email, subject: "[ROVARA ERP] Reset your password", html: mail.layout("Reset your password", `<p>Hello ${mail.esc(u.name)},</p><p>${intro} This link works once and expires in 1 hour. If you did not ask for this, you can ignore this email.</p>`, link).replace("Open in ERP", "Choose a new password"), text: `Reset your ROVARA ERP password (valid 1 hour): ${link}` });
 }
 
 async function handle(req, res, url) {

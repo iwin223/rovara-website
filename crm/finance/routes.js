@@ -190,7 +190,7 @@ async function route(ctx) {
     if (b.method !== "manual") {
       if (!r.customer_email) throw bad("This customer has no email address. Add one, or choose “Mark as sent” and share the link yourself.");
       const ok = await mail.send({ to: r.customer_email, reply_to: user.email, subject: `Invoice ${O.invNo(id)} from ${process.env.COMPANY_NAME || "ROVARA International Ltd"}`,
-        html: mail.layout(`Invoice ${O.invNo(id)}`, `<p>Hello ${mail.esc(r.customer_name)},</p><p>Your invoice for <b>$${money(r.total_c)}</b> is ready${r.due_date ? ", due <b>" + r.due_date + "</b>" : ""}. You can view and print it using the link below.</p>`, link).replace("Open in CRM", "View invoice"), text: `Invoice ${O.invNo(id)} ($${money(r.total_c)}): ${link}` });
+        html: mail.layout(`Invoice ${O.invNo(id)}`, `<p>Hello ${mail.esc(r.customer_name)},</p><p>Your invoice for <b>$${money(r.total_c)}</b> is ready${r.due_date ? ", due <b>" + r.due_date + "</b>" : ""}. You can view and print it using the link below.</p>`, link).replace("Open in ERP", "View invoice"), text: `Invoice ${O.invNo(id)} ($${money(r.total_c)}): ${link}` });
       if (!ok) throw new HttpError(502, "Email could not be sent. Use “Mark as sent” and share the link instead.");
     }
     await pq("UPDATE fin_invoices SET sent_at=now() WHERE id=$1", [id]); await A(ctx, "invoice.send", "invoice", id, `${O.invNo(id)} ${b.method === "manual" ? "marked as sent" : "emailed to " + r.customer_email}`); return send(200, { ok: true, link });

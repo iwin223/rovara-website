@@ -40,7 +40,7 @@ async function reminderCandidates(td) {
 async function sendReminder(inv, stepKey, label, { manual = false, userId = null } = {}) {
   const s = await L.getSettings(), link = `${mail.BASE()}/inv/${inv.token}`, overdue = dayDiff(today(), String(inv.due_date).slice(0, 10));
   const subject = overdue > 0 ? `Reminder: invoice ${O.invNo(inv.id)} is ${overdue} day${overdue > 1 ? "s" : ""} overdue` : `Reminder: invoice ${O.invNo(inv.id)} is due ${overdue === 0 ? "today" : "soon"}`;
-  const html = mail.layout(subject, `<p>Hello ${mail.esc(inv.cname)},</p><p>This is a friendly reminder that invoice <b>${O.invNo(inv.id)}</b> has an outstanding balance of <b>${usd(inv.balance_c)}</b>, ${overdue > 0 ? "which was due on" : "due on"} <b>${mail.esc(String(inv.due_date).slice(0, 10))}</b>.</p>${s.bank_details ? `<p><b>How to pay</b><br>${mail.esc(s.bank_details).replace(/\n/g, "<br>")}</p>` : ""}<p>If you have already paid, please ignore this message and accept our thanks.</p>`, link).replace("Open in CRM", "View invoice");
+  const html = mail.layout(subject, `<p>Hello ${mail.esc(inv.cname)},</p><p>This is a friendly reminder that invoice <b>${O.invNo(inv.id)}</b> has an outstanding balance of <b>${usd(inv.balance_c)}</b>, ${overdue > 0 ? "which was due on" : "due on"} <b>${mail.esc(String(inv.due_date).slice(0, 10))}</b>.</p>${s.bank_details ? `<p><b>How to pay</b><br>${mail.esc(s.bank_details).replace(/\n/g, "<br>")}</p>` : ""}<p>If you have already paid, please ignore this message and accept our thanks.</p>`, link).replace("Open in ERP", "View invoice");
   const ok = await mail.send({ to: inv.email, subject, html, text: `${subject}. Balance ${usd(inv.balance_c)}. ${link}` });
   await prun("INSERT INTO fin_reminders(invoice_id,step,sent_to,ok,manual,sent_by) VALUES($1,$2,$3,$4,$5,$6)", [inv.id, stepKey, inv.email, ok, manual, userId]);
   return ok;
@@ -103,7 +103,7 @@ async function gate(ctx, kind, amount_c, payload, summary) {
   if (!threshold || amount_c < threshold || ctx.user.role === "admin") return null;
   const r = await pone("INSERT INTO fin_approvals(kind,payload,summary,amount_c,requested_by) VALUES($1,$2,$3,$4,$5) RETURNING id", [kind, JSON.stringify(payload), summary, amount_c, ctx.user.id]);
   await audit.write({ req: ctx.req, user: ctx.user, action: "finance.approval.requested", entity: "approval", entityId: r.id, summary: `${summary} (${usd(amount_c)}) needs approval` });
-  (async () => { for (const a of await pq("SELECT email,name FROM users WHERE role='admin' AND active AND is_demo=false")) await mail.send({ to: a.email, subject: "[ROVARA CRM] Approval needed: " + summary, html: mail.layout("Approval needed", `<p>${mail.esc(ctx.user.name)} asked to post <b>${mail.esc(summary)}</b> for <b>${usd(amount_c)}</b>. It is waiting for your decision.</p>`, mail.BASE() + "/crm/#/fin/approvals"), text: `${summary} ${usd(amount_c)} needs approval: ${mail.BASE()}/crm/#/fin/approvals` }); })().catch(() => {});
+  (async () => { for (const a of await pq("SELECT email,name FROM users WHERE role='admin' AND active AND is_demo=false")) await mail.send({ to: a.email, subject: "[ROVARA ERP] Approval needed: " + summary, html: mail.layout("Approval needed", `<p>${mail.esc(ctx.user.name)} asked to post <b>${mail.esc(summary)}</b> for <b>${usd(amount_c)}</b>. It is waiting for your decision.</p>`, mail.BASE() + "/crm/#/fin/approvals"), text: `${summary} ${usd(amount_c)} needs approval: ${mail.BASE()}/crm/#/fin/approvals` }); })().catch(() => {});
   return r.id;
 }
 async function decide(ctx, id, approve, note) {
@@ -113,7 +113,7 @@ async function decide(ctx, id, approve, note) {
   if (approve) resultId = await L.tx(db => EXEC[a.kind](db, a.payload, req || ctx.user));
   await prun("UPDATE fin_approvals SET status=$1, decided_by=$2, decided_at=now(), note=$3, result_id=$4 WHERE id=$5", [approve ? "approved" : "rejected", ctx.user.id, note || null, resultId, id]);
   await audit.write({ req: ctx.req, user: ctx.user, action: "finance.approval." + (approve ? "approved" : "rejected"), entity: "approval", entityId: id, summary: `${a.summary} ${approve ? "approved" : "rejected"}${note ? ": " + note : ""}` });
-  if (req && req.email) mail.send({ to: req.email, subject: `[ROVARA CRM] Your request was ${approve ? "approved" : "rejected"}`, html: mail.layout(`Request ${approve ? "approved" : "rejected"}`, `<p><b>${mail.esc(a.summary)}</b> (${usd(a.amount_c)}) was ${approve ? "approved and posted" : "rejected"} by ${mail.esc(ctx.user.name)}.${note ? "<br>Note: " + mail.esc(note) : ""}</p>`, mail.BASE() + "/crm/#/fin/approvals"), text: `${a.summary} ${approve ? "approved" : "rejected"}` }).catch(() => {});
+  if (req && req.email) mail.send({ to: req.email, subject: `[ROVARA ERP] Your request was ${approve ? "approved" : "rejected"}`, html: mail.layout(`Request ${approve ? "approved" : "rejected"}`, `<p><b>${mail.esc(a.summary)}</b> (${usd(a.amount_c)}) was ${approve ? "approved and posted" : "rejected"} by ${mail.esc(ctx.user.name)}.${note ? "<br>Note: " + mail.esc(note) : ""}</p>`, mail.BASE() + "/crm/#/fin/approvals"), text: `${a.summary} ${approve ? "approved" : "rejected"}` }).catch(() => {});
   return resultId;
 }
 

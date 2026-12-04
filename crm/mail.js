@@ -5,9 +5,9 @@ const BASE = () => (process.env.PUBLIC_URL || `http://localhost:${process.env.PO
 
 function layout(title, bodyHtml, cta) {
   return `<div style="font-family:Inter,Arial,sans-serif;max-width:560px;margin:auto;color:#0e1b3d">
-  <div style="background:#0B2D6B;color:#fff;padding:16px 22px;border-radius:12px 12px 0 0;border-bottom:4px solid #D4AF37"><b style="letter-spacing:.2em">ROVARA</b> <span style="opacity:.7">CRM</span></div>
+  <div style="background:#0B2D6B;color:#fff;padding:16px 22px;border-radius:12px 12px 0 0;border-bottom:4px solid #D4AF37"><b style="letter-spacing:.2em">ROVARA</b> <span style="opacity:.7">ERP</span></div>
   <div style="border:1px solid #e2e8f3;border-top:0;padding:22px;border-radius:0 0 12px 12px"><h2 style="margin:0 0 12px;font-size:18px;color:#0B2D6B">${esc(title)}</h2>${bodyHtml}
-  ${cta ? `<p style="margin-top:20px"><a href="${esc(cta)}" style="background:#0B2D6B;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600">Open in CRM</a></p>` : ""}</div></div>`;
+  ${cta ? `<p style="margin-top:20px"><a href="${esc(cta)}" style="background:#0B2D6B;color:#fff;text-decoration:none;padding:10px 18px;border-radius:8px;font-weight:600">Open in ERP</a></p>` : ""}</div></div>`;
 }
 
 // SMTP login of the mailbox that sends (Google Workspace: an app password, not the normal password)

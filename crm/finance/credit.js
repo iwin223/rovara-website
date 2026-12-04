@@ -81,7 +81,7 @@ async function route(ctx) {
     if (b.method !== "manual") {
       if (!r.customer_email) throw bad("This customer has no email address. Add one, or choose “Mark as sent” and share the link yourself.");
       const ok = await mail.send({ to: r.customer_email, reply_to: user.email, subject: `Credit note ${O.cnNo(id)} from ${process.env.COMPANY_NAME || "ROVARA International Ltd"}`,
-        html: mail.layout(`Credit note ${O.cnNo(id)}`, `<p>Hello ${mail.esc(r.customer_name)},</p><p>We have issued a credit note for <b>$${money(r.total_c)}</b>${r.invoice_id ? " against invoice <b>" + O.invNo(r.invoice_id) + "</b>" : ""}${r.reason ? " (" + mail.esc(r.reason) + ")" : ""}. You can view and print it using the link below.</p>`, link).replace("Open in CRM", "View credit note"), text: `Credit note ${O.cnNo(id)} ($${money(r.total_c)}): ${link}` });
+        html: mail.layout(`Credit note ${O.cnNo(id)}`, `<p>Hello ${mail.esc(r.customer_name)},</p><p>We have issued a credit note for <b>$${money(r.total_c)}</b>${r.invoice_id ? " against invoice <b>" + O.invNo(r.invoice_id) + "</b>" : ""}${r.reason ? " (" + mail.esc(r.reason) + ")" : ""}. You can view and print it using the link below.</p>`, link).replace("Open in ERP", "View credit note"), text: `Credit note ${O.cnNo(id)} ($${money(r.total_c)}): ${link}` });
       if (!ok) throw new HttpError(502, "Email could not be sent. Use “Mark as sent” and share the link instead.");
     }
     await pq("UPDATE fin_credit_notes SET sent_at=now() WHERE id=$1", [id]); await A("credit_note.send", "credit_note", id, `${O.cnNo(id)} ${b.method === "manual" ? "marked as sent" : "emailed to " + r.customer_email}`); return send(200, { ok: true, link });

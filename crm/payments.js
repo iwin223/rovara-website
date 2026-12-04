@@ -111,7 +111,7 @@ async function tellStaff(row, subject, body) {
   const d = row.deal_id ? await one("SELECT owner_id FROM deals WHERE id=$1", [row.deal_id]) : null;
   const users = await q("SELECT email FROM users WHERE active AND NOT is_demo AND (id=$1 OR role='accountant')", [d?.owner_id || 0]);
   const to = new Set(users.map(u => u.email)); if (!to.size && process.env.TO_EMAIL) to.add(process.env.TO_EMAIL);
-  for (const email of to) await mail.send({ to: email, subject: "[ROVARA CRM] " + subject, html: mail.layout(subject, body, mail.BASE() + "/crm/#/online"), text: subject });
+  for (const email of to) await mail.send({ to: email, subject: "[ROVARA ERP] " + subject, html: mail.layout(subject, body, mail.BASE() + "/crm/#/online"), text: subject });
 }
 
 // ask Paystack what happened to a payment and record it once if the money arrived

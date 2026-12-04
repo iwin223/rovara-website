@@ -132,7 +132,7 @@ async function route(ctx) {
     if (b.notify && d.cemail) {
       const tok = await ensureToken(dealId), link = `${mail.BASE()}/track/${tok}`;
       emailed = await mail.send({ to: d.cemail, reply_to: user.email, subject: `${et.public} – ${d.title}`,
-        html: mail.layout(et.public, `<p>Hello ${mail.esc(d.cname)},</p><p><b>${mail.esc(et.label)}</b>${b.location ? " · " + mail.esc(b.location) : ""}${b.note ? "<br>" + mail.esc(b.note) : ""}</p><p>You can follow your order any time using the link below.</p>`, link).replace("Open in CRM", "Track my order"),
+        html: mail.layout(et.public, `<p>Hello ${mail.esc(d.cname)},</p><p><b>${mail.esc(et.label)}</b>${b.location ? " · " + mail.esc(b.location) : ""}${b.note ? "<br>" + mail.esc(b.note) : ""}</p><p>You can follow your order any time using the link below.</p>`, link).replace("Open in ERP", "Track my order"),
         text: `${et.public}. Track your order: ${link}` });
     }
     return send(201, { ok: true, emailed });
@@ -146,7 +146,7 @@ async function route(ctx) {
     const d = await one("SELECT d.id,d.title,d.stage,c.name,c.email FROM deals d JOIN customers c ON c.id=d.customer_id WHERE d.id=$1", [Number(mm[1])]); if (!d) throw new HttpError(404, "Deal not found");
     if (!d.email) throw bad("This customer has no email address");
     const link = `${mail.BASE()}/track/${await ensureToken(d.id)}`;
-    const ok = await mail.send({ to: d.email, reply_to: user.email, subject: `Track your order – ${d.title}`, html: mail.layout("Track your order", `<p>Hello ${mail.esc(d.name)},</p><p>You can follow every step of your order, from sourcing to delivery, using the link below.</p>`, link).replace("Open in CRM", "Track my order"), text: `Track your order: ${link}` });
+    const ok = await mail.send({ to: d.email, reply_to: user.email, subject: `Track your order – ${d.title}`, html: mail.layout("Track your order", `<p>Hello ${mail.esc(d.name)},</p><p>You can follow every step of your order, from sourcing to delivery, using the link below.</p>`, link).replace("Open in ERP", "Track my order"), text: `Track your order: ${link}` });
     if (!ok) throw new HttpError(502, "Email could not be sent"); return send(200, { ok: true });
   }
 
