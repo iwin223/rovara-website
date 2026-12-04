@@ -25,10 +25,11 @@ const RB = {
 // a plain item is [file, label]; a group is [label, [[file, label, short description], ...]] and becomes a dropdown.
 // No "Home" link: the logo already goes home. "My Enquiry" is the button at the end.
 const NAV = [
-  ["Services", [["motors.html","Motors","Vehicles and machinery"],["homes.html","Homes","Housing and construction"],["technology.html","Technology","Distribution and retail"],["trading.html","Trading","International sourcing and trade"]]],
+  ["Services", [["motors.html","Motors","Vehicles, EVs, trucks and imports"],["homes.html","Homes","Prefab, modular and container homes"],["trading.html","Trading","Machinery, equipment and procurement"]]],
   ["catalogue.html","Catalogue"],
   ["about.html","About Us"],
-  ["Partner With Us", [["supplier.html","Become a Supplier","Sell or supply goods to ROVARA"],["investor.html","Become an Investor","Partner with us across the divisions"]]],
+  ["Partner With Us", [["partnerships.html","Strategic Partnerships","Manufacturers, logistics, banks and more"],["supplier.html","Become a Supplier","Sell or supply goods to ROVARA"],["investor.html","Investor Relations","Investment enquiries"]]],
+  ["contact.html","Contact"],
   ["track.html","Track Order"]
 ];
 
@@ -59,15 +60,23 @@ const NAV = [
   document.getElementById("site-footer").innerHTML = `
   <footer class="site-footer"><div class="wrap">
     <div class="foot">
-      <div><a class="logo plate" href="index.html" aria-label="ROVARA International Ltd – home"><img src="assets/brand/logo-full.png" alt="ROVARA International Ltd"></a>
-        <p style="margin-top:14px">Connecting Markets, Creating Value.</p></div>
-      <div><h4>Services</h4><a href="motors.html">ROVARA Motors</a><a href="homes.html">ROVARA Homes</a><a href="technology.html">ROVARA Technology</a><a href="trading.html">ROVARA Trading</a></div>
-      <div><h4>Partner With Us</h4><a href="supplier.html">Become a Supplier</a><a href="investor.html">Become an Investor</a></div>
-      <div><h4>Company</h4><a href="about.html">About Us</a><a href="catalogue.html">Online Catalogue</a><a href="enquiry.html">My Enquiry</a><a href="track.html">Track My Order</a></div>
+      <div><a class="logo plate" href="index.html" aria-label="ROVARA International Ltd – home"><img src="assets/brand/logo-header.png" alt="ROVARA International Ltd"></a>
+        <p style="margin-top:14px">Bringing smiles to every home and business.</p></div>
+      <div><h4>Services</h4><a href="motors.html">ROVARA Motors</a><a href="homes.html">ROVARA Homes</a><a href="trading.html">ROVARA Trading</a></div>
+      <div><h4>Partner With Us</h4><a href="partnerships.html">Strategic Partnerships</a><a href="supplier.html">Become a Supplier</a><a href="investor.html">Investor Relations</a></div>
+      <div><h4>Company</h4><a href="about.html">About Us</a><a href="faq.html">FAQ</a><a href="contact.html">Contact Us</a><a href="catalogue.html">Online Catalogue</a><a href="enquiry.html">My Enquiry</a><a href="track.html">Track My Order</a></div>
       <div><h4>Contact</h4><a href="mailto:${CONFIG.CONTACT_EMAIL}">${CONFIG.CONTACT_EMAIL}</a><a href="tel:${CONFIG.PHONE.replace(/\s/g,'')}">${CONFIG.PHONE}</a><span class="small" style="color:var(--muted)">${CONFIG.ADDRESS}</span></div>
     </div>
     <div class="copy">© ${new Date().getFullYear()} ROVARA International Ltd. All rights reserved.</div>
   </div></footer>`;
+
+  // contact details written into a page come from CONFIG, so there is one place to change them
+  document.querySelectorAll("[data-contact]").forEach(a => {
+    const k = a.dataset.contact;
+    if (k === "phone") { a.textContent = CONFIG.PHONE; a.href = "tel:" + CONFIG.PHONE.split(" ").join(""); }
+    if (k === "email") { a.textContent = CONFIG.CONTACT_EMAIL; a.href = "mailto:" + CONFIG.CONTACT_EMAIL; }
+    if (k === "whatsapp" && CONFIG.WHATSAPP) a.href = "https://wa.me/" + CONFIG.WHATSAPP.split("+").join("").split(" ").join("");
+  });
 
   // forms
   document.querySelectorAll("form[data-form]").forEach(form=>{

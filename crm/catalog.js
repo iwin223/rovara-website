@@ -140,6 +140,7 @@ async function site(req, res, url) {
   if (req.method === "POST" && p === "/api/public/stock-alert") { await stockAlert(req, json); return true; }
   if (req.method !== "GET" && req.method !== "HEAD") return false;
   let mm;
+  if (p === "/technology.html") { res.writeHead(301, { Location: "/trading.html" }); res.end(); return true; }
   if (p === "/quote.html") { res.writeHead(301, { Location: "/catalogue.html" + (DIVS.includes(url.searchParams.get("division")) ? "?division=" + url.searchParams.get("division") : "") }); res.end(); return true; }
   if (p === "/api/public/catalog") return json(200, await list(url.searchParams), "public, max-age=30");
   if ((mm = p.match(/^\/api\/public\/catalog\/([a-z0-9-]+)$/))) { const d = await detail(mm[1]); return d ? json(200, d, "public, max-age=30") : json(404, { error: "Not found" }); }
@@ -155,7 +156,7 @@ async function site(req, res, url) {
   if (p === "/robots.txt") { res.writeHead(200, { "Content-Type": "text/plain" }); res.end(`User-agent: *\nDisallow: /crm/\nDisallow: /api/\nDisallow: /q/\nDisallow: /inv/\nDisallow: /cn/\nDisallow: /track/\nDisallow: /track.html\nDisallow: /pay/
 Sitemap: ${base(req)}/sitemap.xml\n`); return true; }
   if (p === "/sitemap.xml") {
-    const b = base(req), pages = ["", "motors.html", "homes.html", "technology.html", "trading.html", "catalogue.html", "about.html", "supplier.html", "investor.html"];
+    const b = base(req), pages = ["", "motors.html", "homes.html", "trading.html", "catalogue.html", "about.html", "partnerships.html", "supplier.html", "investor.html", "faq.html", "contact.html"];
     const prods = await q("SELECT slug FROM products WHERE published AND active AND slug IS NOT NULL ORDER BY id");
     res.writeHead(200, { "Content-Type": "application/xml" });
     res.end(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${pages.map(x => `<url><loc>${esc(b + "/" + x)}</loc></url>`).join("")}${prods.map(x => `<url><loc>${esc(b + "/product/" + x.slug)}</loc></url>`).join("")}</urlset>`); return true;

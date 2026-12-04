@@ -239,6 +239,16 @@ input:focus,select:focus,textarea:focus{border-color:var(--navy);box-shadow:0 0 
 .banner{width:100%;border-radius:20px;display:block;box-shadow:0 30px 60px -30px rgba(11,45,107,.6)}
 .brandrow{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
 .brandlogo{width:100%;max-width:480px;margin:0 auto;display:block}
+/* steps, FAQ, contact table */
+.flow{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:14px}
+.flow li{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 14px;font-weight:600;line-height:1.35;color:var(--navy)}
+.flow li span{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;font-size:.9rem;margin-bottom:12px;border:2px solid var(--gold)}
+.ph.phx{display:grid;place-items:center;font-size:3rem;background:linear-gradient(135deg,var(--navy2),var(--navy))}
+.faq details{background:#fff;border:1px solid var(--line);border-radius:14px;padding:0 20px;margin-bottom:12px}
+.faq summary{cursor:pointer;font-weight:700;padding:18px 0;color:var(--navy)}
+.faq details p{margin:0 0 18px;color:var(--muted)}
+.info{width:100%;border-collapse:collapse}.info th,.info td{text-align:left;padding:10px 0;vertical-align:top;color:var(--muted)}.info th{width:38%;color:var(--text)}
+.info a{text-decoration:underline;word-break:break-word}
 .divicons{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .divicons a{background:#fff;border:1px solid var(--line);border-radius:18px;padding:18px;transition:transform .3s,border-color .3s;display:grid;place-items:center}
 .divicons a:hover{transform:translateY(-5px);border-color:var(--gold)}

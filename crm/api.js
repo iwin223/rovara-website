@@ -574,7 +574,7 @@ async function mergeIntoDeal(deal, items, message) {
 
 async function ingestNow(form, data, basket = []) {
   try {
-    if (form === "Quote Request" || form === "Catalogue Enquiry") {
+    if (form === "Quote Request" || form === "Catalogue Enquiry" || form === "Contact Enquiry") {
       const catalogue = form === "Catalogue Enquiry", chosen = DIVISIONS.includes(data.division) ? data.division : null, fallback = chosen || "Trading";
       const cid = await upsertCustomer({ name: data.name, company: data.company, email: data.email, phone: data.phone, country: data.country, type: "customer", source: "Website" }, "Website");
       // one deal per division, so each team gets its own pipeline card; a message-only enquiry is a single deal
@@ -605,7 +605,7 @@ async function ingestNow(form, data, basket = []) {
       }
       for (const d of made) {
         const others = made.filter(x => x !== d).map(x => "RV-" + String(x.id).padStart(4, "0") + " (" + x.division + ")");
-        const head = d.merged ? "Follow-up enquiry from the website, added to this deal." : (catalogue ? "Catalogue enquiry" : "Quote request") + " submitted on the website.";
+        const head = d.merged ? "Follow-up enquiry from the website, added to this deal." : (catalogue ? "Catalogue enquiry" : form === "Contact Enquiry" ? "Contact message" : "Quote request") + " submitted on the website.";
         await log(d.id, cid, null, "note", head + "\n" + (others.length ? "The same enquiry also went to " + others.join(", ") + ".\n" : "") + d.details);
       }
       // tell each owner once

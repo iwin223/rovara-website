@@ -45,7 +45,7 @@ async function handleSubmit(req, res) {
   let p; try { p = JSON.parse(raw); } catch { return json(400, { error: "Bad request" }); }
   const { form, ...fields } = p;
   if (fields.website) return json(200, { ok: true }); // honeypot: pretend success
-  const allowed = ["Supplier Registration", "Investor Enquiry", "Catalogue Enquiry"];
+  const allowed = ["Supplier Registration", "Investor Enquiry", "Catalogue Enquiry", "Contact Enquiry"];
   if (!allowed.includes(form)) return json(400, { error: "Unknown form" });
   const data = {};
   for (const [k, v] of Object.entries(fields)) if (typeof v === "string" && v.trim()) data[k.slice(0, 40)] = v.slice(0, 5000);

@@ -4,7 +4,7 @@ const avCls = a => a === "In stock" ? "in" : a === "On order" ? "on" : "mto";
 
 (function catalogue() {
   const grid = document.getElementById("grid"); if (!grid) return;
-  const $ = id => document.getElementById(id), PAGE = 24, DIVS = ["Motors", "Homes", "Technology", "Trading"];
+  const $ = id => document.getElementById(id), PAGE = 24, DIVS = ["Motors", "Homes", "Trading"];
   const sp = new URLSearchParams(location.search);
   const S = { division: DIVS.includes(sp.get("division")) ? sp.get("division") : "", category: sp.get("category") || "", q: "", sort: "", offset: 0, facets: null };
 
