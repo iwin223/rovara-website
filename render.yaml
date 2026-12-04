@@ -1,11 +1,5 @@
-# Render Blueprint: creates the database and the web service together.
+# Render Blueprint: creates the web service. The database is the existing external PostgreSQL (Aiven).
 # On Render: New -> Blueprint -> pick this repository. Render asks for every variable marked sync: false.
-databases:
-  - name: rovara-db
-    databaseName: rovara
-    user: rovara
-    plan: basic-256mb
-
 services:
   - type: web
     name: rovara-website
@@ -23,10 +17,9 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
+      # the Aiven "Service URI". It must end with ?sslmode=require
       - key: DATABASE_URL
-        fromDatabase:
-          name: rovara-db
-          property: connectionString
+        sync: false
       # the public address, no trailing slash, e.g. https://rovara-website.onrender.com (change it when you add your own domain)
       - key: PUBLIC_URL
         sync: false
@@ -39,7 +32,7 @@ services:
         sync: false
       - key: TO_EMAIL
         sync: false
-      # first admin login, created on the first start only. Choose a new strong password.
+      # only used to create the first admin in an EMPTY database. An existing account keeps its password.
       - key: CRM_ADMIN_EMAIL
         sync: false
       - key: CRM_ADMIN_PASSWORD
