@@ -9,7 +9,10 @@ types.setTypeParser(1114, v => new Date(v + "Z").toISOString());
 types.setTypeParser(1184, v => new Date(v).toISOString());   // TIMESTAMPTZ -> ISO string
 
 if (!process.env.DATABASE_URL) { console.error("DATABASE_URL is not set in .env"); process.exit(1); }
-const pool = new Pool({ connectionString: process.env.DATABASE_URL, max: 10, ssl: /sslmode=require/.test(process.env.DATABASE_URL) ? { rejectUnauthorized: false } : undefined });
+// sslmode is handled here: left in the connection string, node-postgres lets it override the ssl option and then
+// rejects hosted databases that use their own certificate authority (such as Aiven).
+const dbUrl = new URL(process.env.DATABASE_URL), sslMode = dbUrl.searchParams.get("sslmode"); dbUrl.searchParams.delete("sslmode");
+const pool = new Pool({ connectionString: dbUrl.toString(), max: 10, ssl: sslMode && sslMode !== "disable" ? { rejectUnauthorized: false } : undefined });
 pool.on("error", e => console.error("PG pool error:", e.message));
 
 const q = async (sql, params = []) => (await pool.query(sql, params)).rows;
