@@ -133,7 +133,7 @@ function renderLogin() {
   killCharts();
   $("#root").innerHTML = `<div class="login"><form class="box" id="lf">
     <img src="/assets/brand/logo-header.png" alt="ROVARA">
-    <h1>Internal CRM</h1><p>Sign in to manage enquiries through to delivery.</p>
+    <h1>ERP SYSTEM</h1><p>Sign in to manage enquiries through to delivery.</p>
     <label class="field"><span>Email</span><input name="email" type="email" required autocomplete="username"></label>
     <label class="field"><span>Password</span><input name="password" type="password" required autocomplete="current-password"></label>
     <div class="err" id="le"></div><button class="btn primary block">Sign in</button>
